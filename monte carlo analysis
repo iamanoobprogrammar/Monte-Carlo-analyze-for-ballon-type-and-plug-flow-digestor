@@ -1,0 +1,147 @@
+ 
+
+import numpy as np 
+
+import matplotlib.pyplot as plt 
+
+  
+
+# ---------- Inputs ---------- 
+
+n_sim = 5000 
+
+n_years = 10 
+
+discount_rate = 0.03 
+
+  
+
+# Plug-flow digester parameters 
+
+capex_p = 25411.42 
+
+annual_revenue_mean_p = 10930 
+
+annual_revenue_std_p  = 1000 
+
+annual_om_mean_p = 4007 
+
+annual_om_std_p  = 1000 
+
+  
+
+# Balloon digester parameters 
+
+capex = 41577.84 
+
+annual_revenue_mean = 10930 
+
+annual_revenue_std  = 1000 
+
+annual_om_mean = 800 
+
+annual_om_std  = 200 
+
+  
+
+npvs = []      # Balloon NPVs 
+
+npvs_p = []    # Plug-flow NPVs 
+
+  
+
+# ---------- Balloon Monte Carlo ---------- 
+
+for _ in range(n_sim): 
+
+    revenues = np.random.normal(annual_revenue_mean, annual_revenue_std, n_years) 
+
+    oms = np.random.normal(annual_om_mean, annual_om_std, n_years) 
+
+    revenues = np.maximum(revenues, 0) 
+
+    oms = np.maximum(oms, 0) 
+
+ 
+
+    cashflows = revenues - oms 
+
+    discount_factors = (1 + discount_rate) ** np.arange(1, n_years + 1) 
+
+    npv = -capex + np.sum(cashflows / discount_factors) 
+
+  
+
+    npvs.append(npv) 
+
+  
+
+# ---------- Plug-flow Monte Carlo ---------- 
+
+for _ in range(n_sim): 
+
+    revenues_p = np.random.normal(annual_revenue_mean_p, annual_revenue_std_p, n_years) 
+
+    oms_p = np.random.normal(annual_om_mean_p, annual_om_std_p, n_years) 
+
+  
+
+    revenues_p = np.maximum(revenues_p, 0) 
+
+    oms_p = np.maximum(oms_p, 0) 
+
+  
+
+    cashflows_p = revenues_p - oms_p 
+
+    discount_factors_p = (1 + discount_rate) ** np.arange(1, n_years + 1) 
+
+    npv_p = -capex_p + np.sum(cashflows_p / discount_factors_p) 
+
+  
+
+    npvs_p.append(npv_p) 
+
+  
+
+# ---------- Plot distribution comparison ---------- 
+
+plt.figure(figsize=(9, 6)) 
+
+plt.hist(npvs, bins=40, alpha=0.6, label="Balloon Digester") 
+
+plt.hist(npvs_p, bins=40, alpha=0.6, label="Plug-flow Digester") 
+
+plt.xlabel("NPV in AUD") 
+
+plt.ylabel("Frequency") 
+
+plt.title("Monte Carlo NPV Distribution Comparison") 
+
+plt.legend() 
+
+plt.tight_layout() 
+
+plt.show() 
+
+# ---------- Print results ---------- 
+
+print("===== Balloon Digester Results =====") 
+
+print("Expected NPV:", np.mean(npvs)) 
+
+print("5% worst-case:", np.percentile(npvs, 5)) 
+
+print("95% best-case:", np.percentile(npvs, 95)) 
+
+print() 
+
+  
+
+print("===== Plug-flow Digester Results =====") 
+
+print("Expected NPV:", np.mean(npvs_p)) 
+
+print("5% worst-case:", np.percentile(npvs_p, 5)) 
+
+print("95% best-case:", np.percentile(npvs_p, 95)) 
